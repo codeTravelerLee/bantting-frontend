@@ -95,8 +95,8 @@ jobs:
         env:
           DIGEST: ${{ needs.image.outputs.digest }}
         run: |
-          file=apps/frontend/overlays/qa/kustomization.yaml
-          yq -i '(.images[] | select(.name == "bantting-frontend")) |= (.newName = strenv(IMAGE) | .digest = strenv(DIGEST) | del(.newTag))' "$file"
+          file=overlays/fe-qa/kustomization.yaml
+          yq -i '(.images[] | select(.name == "scgskku/bantting-frontend")) |= (.newName = strenv(IMAGE) | .digest = strenv(DIGEST) | del(.newTag))' "$file"
           yq -i '.commonAnnotations."bantting.kr/source-commit" = "${{ github.sha }}"' "$file"
           git config user.name "bantting-ci[bot]"
           git config user.email "bantting-ci[bot]@users.noreply.github.com"
