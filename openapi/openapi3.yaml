@@ -1,0 +1,2198 @@
+# 백엔드 `./gradlew openapi3` 결과의 사본. 백엔드가 바뀌면 `npm run gen:api -- <경로>`로 갱신한다.
+openapi: 3.0.1
+info:
+  title: Bantting API
+  version: 0.1.0
+paths:
+  /api/v1/schools/{schoolCode}/campuses:
+    get:
+      operationId: school-campuses
+      parameters:
+      - name: schoolCode
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampusResponse'
+  /api/v1/terms:
+    get:
+      operationId: terms
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TermsResponse'
+  /api/v1/auth/signup/email-verifications:
+    post:
+      operationId: signup-email-verification-request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationRequest'
+      responses:
+        '202':
+          description: Accepted
+  /api/v1/auth/signup/email-verifications/confirm:
+    post:
+      operationId: signup-email-verification-confirm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailVerificationConfirmRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailVerificationConfirmResponse'
+  /api/v1/auth/signup:
+    post:
+      operationId: signup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+  /api/v1/auth/login:
+    post:
+      operationId: auth-login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+        '202':
+          description: Password OK, 2FA code required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MfaChallenge'
+  /api/v1/auth/logout:
+    post:
+      operationId: auth-logout
+      responses:
+        '204':
+          description: No Content
+  /api/v1/auth/reauthenticate:
+    post:
+      operationId: auth-reauthenticate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReauthenticateRequest'
+      responses:
+        '204':
+          description: No Content
+  /api/v1/me:
+    get:
+      operationId: me
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+    patch:
+      operationId: me-update
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberResponse'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+    delete:
+      operationId: me-withdraw
+      responses:
+        '204':
+          description: OK
+  /api/v1/me/sessions:
+    get:
+      operationId: me-sessions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeviceSessionResponse'
+    delete:
+      operationId: me-sessions-revoke-others
+      responses:
+        '204':
+          description: No Content
+  /api/v1/me/sessions/{sessionId}:
+    delete:
+      operationId: me-sessions-revoke
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: No Content
+  /api/v1/auth/oauth2/pending:
+    get:
+      operationId: auth-oauth2-pending
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingSocialResponse'
+        '204':
+          description: No pending social signup
+  /api/v1/me/login-methods:
+    get:
+      operationId: me-login-methods
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginMethodsResponse'
+  /api/v1/me/login-methods/{provider}:
+    delete:
+      operationId: me-login-methods-unlink
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - kakao
+      responses:
+        '204':
+          description: No Content
+  /api/v1/posts:
+    get:
+      operationId: posts-feed
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+      parameters:
+      - name: campus
+        in: query
+        required: false
+        schema: &id001
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema: &id010
+          type: string
+          enum:
+          - DELIVERY
+          - SUBSCRIPTION
+          - GROUPBUY
+          - MEAL
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DEADLINE
+          - LATEST
+      - &id002
+        name: cursor
+        in: query
+        required: false
+        schema: *id001
+      - name: size
+        in: query
+        required: false
+        schema: &id003
+          type: integer
+          format: int32
+    post:
+      operationId: posts-create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: &id009
+                    type: string
+                    format: uuid
+                required:
+                - id
+  /api/v1/posts/search:
+    get:
+      operationId: posts-search
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema: *id001
+      - *id002
+      - name: size
+        in: query
+        required: false
+        schema: *id003
+  /api/v1/posts/map:
+    get:
+      operationId: posts-map
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostSummary'
+      parameters:
+      - name: campus
+        in: query
+        required: false
+        schema: *id001
+      - name: south
+        in: query
+        required: true
+        schema: &id004
+          type: number
+      - name: north
+        in: query
+        required: true
+        schema: *id004
+      - name: west
+        in: query
+        required: true
+        schema: *id004
+      - name: east
+        in: query
+        required: true
+        schema: *id004
+  /api/v1/posts/mine:
+    get:
+      operationId: posts-mine
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostPage'
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - HOSTED
+          - JOINED
+      - *id002
+      - name: size
+        in: query
+        required: false
+        schema: *id003
+  /api/v1/posts/{postId}:
+    get:
+      operationId: posts-detail
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+      parameters:
+      - &id005
+        name: postId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    put:
+      operationId: posts-update
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePostRequest'
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/cancel:
+    post:
+      operationId: posts-cancel
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/close:
+    post:
+      operationId: posts-close
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/complete:
+    post:
+      operationId: posts-complete
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/participation:
+    post:
+      operationId: participation-join
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+      parameters:
+      - *id005
+    patch:
+      operationId: participation-change
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinRequest'
+      parameters:
+      - *id005
+    delete:
+      operationId: participation-leave
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/participation/reconfirm:
+    post:
+      operationId: participation-reconfirm
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/participation/sent:
+    put:
+      operationId: participation-sent
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+    delete:
+      operationId: participation-unsent
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/participants/{memberId}/confirmed:
+    put:
+      operationId: participant-confirm
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+      - &id006
+        name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: participant-unconfirm
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+      - *id006
+  /api/v1/posts/{postId}/participants/{memberId}/remove:
+    post:
+      operationId: participant-remove
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum:
+                  - UNPAID
+                  - NO_RECONFIRM
+                  - HOST
+              required:
+              - reason
+      parameters:
+      - *id005
+      - *id006
+  /api/v1/posts/{postId}/messages:
+    get:
+      operationId: chat-history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatPage'
+      parameters:
+      - *id005
+      - *id002
+      - name: size
+        in: query
+        required: false
+        schema: *id003
+    post:
+      operationId: chat-send
+      parameters:
+      - *id005
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content: *id001
+                clientMessageId:
+                  type: string
+                  nullable: true
+              required:
+              - content
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+  /api/v1/posts/{postId}/messages/state:
+    get:
+      operationId: chat-state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatState'
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/messages/read:
+    put:
+      operationId: chat-read
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lastReadMessageId: &id007
+                  type: integer
+                  format: int64
+              required:
+              - lastReadMessageId
+      parameters:
+      - *id005
+  /api/v1/posts/{postId}/reviews:
+    post:
+      operationId: reviews-write
+      parameters:
+      - *id005
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+      responses:
+        '201':
+          description: Created
+  /api/v1/posts/{postId}/review-targets:
+    get:
+      operationId: review-targets
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewTarget'
+      parameters:
+      - *id005
+  /api/v1/members/{memberId}:
+    get:
+      operationId: member-profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+      parameters:
+      - *id006
+  /api/v1/members/{memberId}/reviews:
+    get:
+      operationId: member-reviews
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPage'
+      parameters:
+      - *id006
+      - *id002
+  /api/v1/reviews/{reviewId}/reply:
+    post:
+      operationId: review-reply
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reply: *id001
+              required:
+              - reply
+      parameters:
+      - name: reviewId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+  /api/v1/notifications:
+    get:
+      operationId: notifications
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+      parameters:
+      - *id002
+  /api/v1/notifications/unread-count:
+    get:
+      operationId: notifications-unread
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count: *id007
+                required:
+                - count
+  /api/v1/notifications/{id}/read:
+    put:
+      operationId: notification-read
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications-read-all
+      responses:
+        '204':
+          description: OK
+  /api/v1/notifications/settings:
+    get:
+      operationId: notification-settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationSetting'
+    put:
+      operationId: notification-setting-change
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: &id013
+                  type: string
+                  enum:
+                  - POST_JOINED
+                  - POST_LEFT
+                  - PAYMENT_REQUESTED
+                  - PAYMENT_SENT
+                  - PAYMENT_CONFIRMED
+                  - PAYMENT_NOT_RECEIVED
+                  - PAYMENT_OVERDUE
+                  - PARTICIPANT_REMOVED
+                  - RECONFIRM_REQUESTED
+                  - RECONFIRM_EXPIRED
+                  - POST_CANCELLED
+                  - POST_COMPLETED
+                  - REVIEW_RECEIVED
+                  - REPORT_RESOLVED
+                  - SANCTIONED
+                enabled: &id008
+                  type: boolean
+              required:
+              - type
+              - enabled
+  /api/v1/me/payment-methods:
+    get:
+      operationId: payment-methods
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentMethod'
+  /api/v1/me/payment-methods/{type}:
+    put:
+      operationId: payment-method-save
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethodSave'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentMethodRequest'
+      parameters:
+      - name: type
+        in: path
+        required: true
+        schema:
+          type: string
+    delete:
+      operationId: payment-method-delete
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - name: type
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/me/blocks:
+    get:
+      operationId: blocks
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockedMember'
+  /api/v1/me/blocks/{memberId}:
+    put:
+      operationId: block
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id006
+    delete:
+      operationId: unblock
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id006
+  /api/v1/me/password:
+    put:
+      operationId: password-change
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newPassword: *id001
+              required:
+              - newPassword
+  /api/v1/me/reverify/request:
+    post:
+      operationId: reverify-request
+      responses:
+        '202':
+          description: Accepted
+  /api/v1/me/reverify/confirm:
+    post:
+      operationId: reverify-confirm
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: *id001
+              required:
+              - code
+  /api/v1/auth/password-reset/request:
+    post:
+      operationId: password-reset-request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: *id001
+              required:
+              - email
+      responses:
+        '202':
+          description: Accepted
+  /api/v1/auth/password-reset/confirm:
+    post:
+      operationId: password-reset-confirm
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: *id001
+                code: *id001
+                newPassword: *id001
+              required:
+              - email
+              - code
+              - newPassword
+  /api/v1/reports:
+    post:
+      operationId: report
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+      responses:
+        '201':
+          description: Created
+  /api/v1/banners:
+    get:
+      operationId: banners
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Banner'
+  /api/admin/totp/verify:
+    post:
+      operationId: admin-totp-verify
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: *id001
+              required:
+              - code
+  /api/admin/reports:
+    get:
+      operationId: admin-reports
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReportPage'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - OPEN
+          - RESOLVED
+          - REJECTED
+      - name: page
+        in: query
+        required: false
+        schema: *id003
+  /api/admin/reports/{reportId}/resolve:
+    post:
+      operationId: admin-report-resolve
+      responses:
+        '204':
+          description: OK
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveReportRequest'
+      parameters:
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+  /api/admin/members/{memberId}/sanctions:
+    get:
+      operationId: admin-sanctions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sanction'
+      parameters:
+      - *id006
+    post:
+      operationId: admin-sanction
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sanction'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SanctionRequest'
+      parameters:
+      - *id006
+  /api/admin/sanctions/{sanctionId}/revoke:
+    post:
+      operationId: admin-sanction-revoke
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - name: sanctionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+  /api/admin/posts/{postId}/hidden:
+    post:
+      operationId: admin-post-hidden
+      responses:
+        '204':
+          description: OK
+      parameters:
+      - *id005
+      - name: hidden
+        in: query
+        required: true
+        schema: *id008
+  /api/v1/uploads/post-images:
+    post:
+      operationId: uploads-post-image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageUploadRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUploadResponse'
+  /api/v1/chats:
+    get:
+      operationId: chat-rooms
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChatRoom'
+  /api/v1/posts/{postId}/participants/{memberId}/not-received:
+    post:
+      operationId: participant-not-received
+      parameters:
+      - name: postId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: No Content
+  /api/v1/auth/login/mfa:
+    post:
+      operationId: auth-login-mfa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorLoginResponse'
+  /api/v1/me/2fa:
+    get:
+      operationId: me-2fa-status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorStatus'
+  /api/v1/me/2fa/setup:
+    post:
+      operationId: me-2fa-setup
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TwoFactorSetup'
+  /api/v1/me/2fa/enable:
+    post:
+      operationId: me-2fa-enable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+  /api/v1/me/2fa/disable:
+    post:
+      operationId: me-2fa-disable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorCodeRequest'
+      responses:
+        '204':
+          description: No Content
+  /api/v1/me/2fa/recovery-codes:
+    post:
+      operationId: me-2fa-recovery-codes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+components:
+  schemas:
+    CampusResponse:
+      type: object
+      required:
+      - code
+      - name
+      - shortName
+      - centerLat
+      - centerLng
+      - meetingPlaces
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        shortName:
+          type: string
+        centerLat:
+          type: number
+        centerLng:
+          type: number
+        meetingPlaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingPlaceResponse'
+    MeetingPlaceResponse:
+      type: object
+      required:
+      - id
+      - name
+      - lat
+      - lng
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+    TermsResponse:
+      type: object
+      required:
+      - id
+      - type
+      - version
+      - contentUrl
+      - required
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          type: string
+          enum:
+          - SERVICE
+          - PRIVACY_COLLECTION
+          - RETENTION_AFTER_WITHDRAWAL
+          - GENDER_OPTIONAL
+        version:
+          type: string
+        contentUrl:
+          type: string
+        required:
+          type: boolean
+    EmailVerificationRequest:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+    EmailVerificationConfirmRequest:
+      type: object
+      required:
+      - email
+      - code
+      properties:
+        email:
+          type: string
+        code:
+          type: string
+    EmailVerificationConfirmResponse:
+      type: object
+      required:
+      - verificationToken
+      - expiresInSeconds
+      - schoolCode
+      - schoolName
+      properties:
+        verificationToken:
+          type: string
+        expiresInSeconds:
+          type: integer
+        schoolCode:
+          type: string
+        schoolName:
+          type: string
+    SignupRequest:
+      type: object
+      required:
+      - verificationToken
+      - nickname
+      - campusCode
+      - agreedTermsIds
+      properties:
+        verificationToken:
+          type: string
+        password:
+          type: string
+          nullable: true
+        nickname:
+          type: string
+        campusCode:
+          type: string
+        gender:
+          type: string
+          enum:
+          - MALE
+          - FEMALE
+          nullable: true
+        agreedTermsIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    MemberResponse:
+      type: object
+      required:
+      - id
+      - nickname
+      - email
+      - role
+      - school
+      - reverifyRequired
+      properties:
+        id:
+          type: string
+          format: uuid
+        nickname:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - USER
+          - MODERATOR
+          - ADMIN
+        school:
+          $ref: '#/components/schemas/SchoolCampusSummary'
+        reverifyRequired:
+          type: boolean
+    SchoolCampusSummary:
+      type: object
+      required:
+      - schoolCode
+      - schoolName
+      - campusCode
+      - campusShortName
+      properties:
+        schoolCode:
+          type: string
+        schoolName:
+          type: string
+        campusCode:
+          type: string
+        campusShortName:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      - rememberMe
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        rememberMe:
+          type: boolean
+    ReauthenticateRequest:
+      type: object
+      required:
+      - password
+      properties:
+        password:
+          type: string
+    DeviceSessionResponse:
+      type: object
+      required:
+      - id
+      - userAgent
+      - ip
+      - loginAt
+      - lastAccessedAt
+      - current
+      properties:
+        id:
+          type: string
+        userAgent:
+          type: string
+        ip:
+          type: string
+        loginAt:
+          type: string
+          format: date-time
+        lastAccessedAt:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+    PendingSocialResponse:
+      type: object
+      required:
+      - provider
+      properties:
+        provider:
+          type: string
+          enum:
+          - GOOGLE
+          - KAKAO
+    LoginMethodsResponse:
+      type: object
+      required:
+      - hasPassword
+      - linkedProviders
+      properties:
+        hasPassword:
+          type: boolean
+        linkedProviders:
+          type: array
+          items:
+            type: string
+            enum:
+            - GOOGLE
+            - KAKAO
+    MemberSummary:
+      type: object
+      properties:
+        id: *id009
+        nickname: *id001
+      required:
+      - id
+      - nickname
+    PlaceRequest:
+      type: object
+      properties:
+        name: *id001
+        lat: *id004
+        lng: *id004
+        source:
+          type: string
+          enum:
+          - CAMPUS_PRESET
+          - KAKAO_PLACE
+          - CUSTOM_PIN
+        meetingPlaceId:
+          type: integer
+          format: int64
+          nullable: true
+        kakaoPlaceId:
+          type: string
+          nullable: true
+      required:
+      - name
+      - lat
+      - lng
+      - source
+    PlaceResponse:
+      type: object
+      properties:
+        name: *id001
+        lat: *id004
+        lng: *id004
+        source:
+          type: string
+          enum:
+          - CAMPUS_PRESET
+          - KAKAO_PLACE
+          - CUSTOM_PIN
+        kakaoPlaceId:
+          type: string
+          nullable: true
+      required:
+      - name
+      - lat
+      - lng
+      - source
+    PostDetails:
+      type: object
+      properties:
+        storeName: *id001
+        storeKakaoPlaceId: *id001
+        minOrderAmount: *id007
+        deliveryFee: *id007
+        serviceName: *id001
+        planName: *id001
+        monthlyPrice: *id007
+        slots: *id003
+        sharePerPerson: *id007
+        kind:
+          type: string
+          enum:
+          - BULK
+          - APPAREL
+        productName: *id001
+        productUrl: *id001
+        unitPrice: *id007
+        targetQuantity: *id003
+        options:
+          type: array
+          items: *id001
+        menu: *id001
+        restaurantKakaoPlaceId: *id001
+        mealAt: &id011
+          type: string
+          format: date-time
+        maxPeople: *id003
+        sameGenderOnly: *id008
+    JoinRequest:
+      type: object
+      properties:
+        amount:
+          type: integer
+          format: int64
+          nullable: true
+        quantity:
+          type: integer
+          format: int32
+          nullable: true
+        option:
+          type: string
+          nullable: true
+    CreatePostRequest:
+      type: object
+      properties:
+        category: *id010
+        title: *id001
+        body: *id001
+        place:
+          $ref: '#/components/schemas/PlaceRequest'
+        deadlineAt: *id011
+        paymentDueMinutes:
+          type: integer
+          format: int32
+          nullable: true
+        details:
+          $ref: '#/components/schemas/PostDetails'
+        hostEntry:
+          $ref: '#/components/schemas/JoinRequest'
+        imageKeys:
+          type: array
+          maxItems: 5
+          nullable: true
+          items: &id012
+            type: string
+      required:
+      - category
+      - title
+      - body
+      - place
+      - deadlineAt
+      - details
+      - hostEntry
+    UpdatePostRequest:
+      type: object
+      properties:
+        title: *id001
+        body: *id001
+        place:
+          $ref: '#/components/schemas/PlaceRequest'
+        deadlineAt: *id011
+        paymentDueMinutes:
+          type: integer
+          format: int32
+          nullable: true
+        details:
+          $ref: '#/components/schemas/PostDetails'
+        imageKeys:
+          type: array
+          maxItems: 5
+          nullable: true
+          items: *id012
+      required:
+      - title
+      - body
+      - place
+      - deadlineAt
+      - details
+    PostSummary:
+      type: object
+      properties:
+        id: *id009
+        category: *id010
+        status:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED
+          - DONE
+          - CANCELLED
+        title: *id001
+        place:
+          $ref: '#/components/schemas/PlaceResponse'
+        author:
+          $ref: '#/components/schemas/MemberSummary'
+        createdAt: *id011
+        deadlineAt: *id011
+        participantCount: *id003
+        capacity:
+          type: integer
+          format: int32
+          nullable: true
+        currentAmount: *id007
+        currentQuantity: *id003
+        details:
+          $ref: '#/components/schemas/PostDetails'
+        thumbnail:
+          $ref: '#/components/schemas/Image'
+          nullable: true
+      required:
+      - id
+      - category
+      - status
+      - title
+      - place
+      - author
+      - createdAt
+      - deadlineAt
+      - participantCount
+      - currentAmount
+      - currentQuantity
+      - details
+    PostPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostSummary'
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+    Participant:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/MemberSummary'
+        role:
+          type: string
+          enum:
+          - HOST
+          - MEMBER
+        amount:
+          type: integer
+          format: int64
+          nullable: true
+        quantity:
+          type: integer
+          format: int32
+          nullable: true
+        option:
+          type: string
+          nullable: true
+        owedAmount:
+          type: integer
+          format: int64
+          nullable: true
+        paymentState:
+          type: string
+          enum:
+          - UNPAID
+          - SENT
+          - CONFIRMED
+        reconfirmPending: *id008
+        joinedAt: *id011
+      required:
+      - member
+      - role
+      - paymentState
+      - reconfirmPending
+      - joinedAt
+    PaymentMethod:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - KAKAOPAY
+          - TOSS
+        value: *id001
+        transferUrl: *id001
+      required:
+      - type
+      - value
+      - transferUrl
+    MemberStats:
+      type: object
+      properties:
+        completedCount: *id003
+        hostedCount: *id003
+        reviewCount: *id003
+        ratingAverage:
+          type: number
+          nullable: true
+      required:
+      - completedCount
+      - hostedCount
+      - reviewCount
+    FieldChange:
+      type: object
+      properties:
+        field: *id001
+        before: *id001
+        after: *id001
+      required:
+      - field
+      - before
+      - after
+    Revision:
+      type: object
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldChange'
+        respondUntil: *id011
+      required:
+      - changes
+      - respondUntil
+    PostDetail:
+      type: object
+      properties:
+        post:
+          $ref: '#/components/schemas/PostSummary'
+        body: *id001
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+        paymentDueAt:
+          type: string
+          format: date-time
+          nullable: true
+        hidden: *id008
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Participant'
+        me:
+          $ref: '#/components/schemas/Participant'
+          nullable: true
+        hostPaymentMethods:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentMethod'
+        hostStats:
+          $ref: '#/components/schemas/MemberStats'
+        latestRevision:
+          $ref: '#/components/schemas/Revision'
+          nullable: true
+      required:
+      - post
+      - body
+      - images
+      - hidden
+      - participants
+      - hostPaymentMethods
+      - hostStats
+    ChatMessage:
+      type: object
+      properties:
+        id: *id007
+        type:
+          type: string
+          enum:
+          - TEXT
+          - SYSTEM
+        sender:
+          $ref: '#/components/schemas/MemberSummary'
+          nullable: true
+        content: *id001
+        clientMessageId:
+          type: string
+          nullable: true
+        createdAt: *id011
+      required:
+      - id
+      - type
+      - content
+      - createdAt
+    ChatPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+    ChatState:
+      type: object
+      properties:
+        unreadCount: *id007
+        lastReadMessageId: *id007
+      required:
+      - unreadCount
+      - lastReadMessageId
+    Notification:
+      type: object
+      properties:
+        id: *id007
+        type: *id013
+        message: *id001
+        link:
+          type: string
+          nullable: true
+        read: *id008
+        createdAt: *id011
+      required:
+      - id
+      - type
+      - message
+      - read
+      - createdAt
+    NotificationPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+    NotificationSetting:
+      type: object
+      properties:
+        type: *id013
+        enabled: *id008
+        locked: *id008
+      required:
+      - type
+      - enabled
+      - locked
+    ReviewRequest:
+      type: object
+      properties:
+        revieweeId: *id009
+        rating: *id003
+        comment:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items: &id014
+            type: string
+            enum:
+            - FAST_PAYMENT
+            - ON_TIME
+            - KIND
+            - CLEAR_NOTICE
+            - FAIR_SPLIT
+      required:
+      - revieweeId
+      - rating
+    Review:
+      type: object
+      properties:
+        id: *id007
+        reviewer:
+          $ref: '#/components/schemas/MemberSummary'
+        rating: *id003
+        comment:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items: *id014
+        reply:
+          type: string
+          nullable: true
+        createdAt: *id011
+      required:
+      - id
+      - reviewer
+      - rating
+      - tags
+      - createdAt
+    ReviewPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        nextCursor:
+          type: string
+          nullable: true
+      required:
+      - items
+    ReviewTarget:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/MemberSummary'
+        written: *id008
+      required:
+      - member
+      - written
+    PublicProfile:
+      type: object
+      properties:
+        id: *id009
+        nickname: *id001
+        campusShortName: *id001
+        completedCount: *id003
+        hostedCount: *id003
+        reviewCount: *id003
+        ratingAverage:
+          type: number
+          nullable: true
+        blockedByMe: *id008
+      required:
+      - id
+      - nickname
+      - campusShortName
+      - completedCount
+      - hostedCount
+      - reviewCount
+      - blockedByMe
+    BlockedMember:
+      type: object
+      properties:
+        id: *id009
+        nickname: *id001
+        blockedAt: *id011
+      required:
+      - id
+      - nickname
+      - blockedAt
+    PaymentMethodRequest:
+      type: object
+      properties:
+        value: *id001
+        ownerConfirmed: *id008
+      required:
+      - value
+      - ownerConfirmed
+    PaymentMethodSave:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        sharedWithOthers: *id008
+      required:
+      - method
+      - sharedWithOthers
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        nickname:
+          type: string
+          nullable: true
+        campusCode:
+          type: string
+          nullable: true
+    ReportRequest:
+      type: object
+      properties:
+        targetType:
+          type: string
+          enum:
+          - POST
+          - MEMBER
+          - CHAT_MESSAGE
+          - REVIEW
+        targetId: *id001
+        reason:
+          type: string
+          enum:
+          - UNPAID
+          - HOST_RAN_OFF
+          - FRAUD
+          - ABUSE
+          - ACCOUNT_SELLING
+          - OTHER
+        detail:
+          type: string
+          nullable: true
+      required:
+      - targetType
+      - targetId
+      - reason
+    AdminReport:
+      type: object
+      properties:
+        id: *id007
+        reporter:
+          $ref: '#/components/schemas/MemberSummary'
+        targetType: *id001
+        targetId: *id007
+        targetMember:
+          $ref: '#/components/schemas/MemberSummary'
+          nullable: true
+        reason: *id001
+        detail:
+          type: string
+          nullable: true
+        snapshot:
+          type: object
+          additionalProperties: true
+        status: *id001
+        sameTargetOpenCount: *id007
+        createdAt: *id011
+      required:
+      - id
+      - reporter
+      - targetType
+      - targetId
+      - reason
+      - snapshot
+      - status
+      - sameTargetOpenCount
+      - createdAt
+    AdminReportPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminReport'
+        page: *id003
+        size: *id003
+        total: *id007
+      required:
+      - items
+      - page
+      - size
+      - total
+    ResolveReportRequest:
+      type: object
+      properties:
+        accept: *id008
+        hideTarget: *id008
+        sanction: *id008
+        sanctionType:
+          type: string
+          enum: &id015
+          - WARNING
+          - SUSPENSION_7D
+          - SUSPENSION_30D
+          - BAN
+          nullable: true
+        note:
+          type: string
+          nullable: true
+      required:
+      - accept
+      - hideTarget
+      - sanction
+    Sanction:
+      type: object
+      properties:
+        id: *id007
+        type:
+          type: string
+          enum: *id015
+        reason: *id001
+        startsAt: *id011
+        endsAt:
+          type: string
+          format: date-time
+          nullable: true
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - type
+      - reason
+      - startsAt
+    SanctionRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: *id015
+          nullable: true
+        reason: *id001
+      required:
+      - reason
+    Banner:
+      type: object
+      properties:
+        id: *id007
+        title: *id001
+        imageUrl: *id001
+        linkUrl:
+          type: string
+          nullable: true
+      required:
+      - id
+      - title
+      - imageUrl
+    Image:
+      type: object
+      properties:
+        key:
+          type: string
+        url:
+          type: string
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+      required:
+      - key
+      - url
+      - width
+      - height
+    ImageUploadRequest:
+      type: object
+      properties:
+        contentType:
+          type: string
+          enum:
+          - image/jpeg
+          - image/png
+          - image/webp
+        size:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 10485760
+        width:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 4096
+        height:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 4096
+      required:
+      - contentType
+      - size
+      - width
+      - height
+    ImageUploadResponse:
+      type: object
+      properties:
+        key:
+          type: string
+        uploadUrl:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - key
+      - uploadUrl
+      - expiresAt
+    ChatRoom:
+      type: object
+      properties:
+        post:
+          $ref: '#/components/schemas/PostSummary'
+        lastMessage:
+          $ref: '#/components/schemas/ChatMessage'
+          nullable: true
+        unreadCount:
+          type: integer
+          format: int64
+      required:
+      - post
+      - unreadCount
+    MfaChallenge:
+      type: object
+      properties:
+        mfaRequired:
+          type: boolean
+      required:
+      - mfaRequired
+    TwoFactorCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 20
+      required:
+      - code
+    TwoFactorLoginResponse:
+      type: object
+      properties:
+        me:
+          $ref: '#/components/schemas/MemberResponse'
+        returnTo:
+          type: string
+      required:
+      - me
+      - returnTo
+    TwoFactorStatus:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        enabledAt:
+          type: string
+          format: date-time
+          nullable: true
+        required:
+          type: boolean
+        recoveryCodesRemaining:
+          type: integer
+          format: int64
+      required:
+      - enabled
+      - required
+      - recoveryCodesRemaining
+    TwoFactorSetup:
+      type: object
+      properties:
+        otpauthUri:
+          type: string
+        manualKey:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - otpauthUri
+      - manualKey
+      - expiresAt
+    RecoveryCodes:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+      required:
+      - codes

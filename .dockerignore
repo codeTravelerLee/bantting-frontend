@@ -1,0 +1,8 @@
+node_modules
+tools/openapi-gen/node_modules
+dist
+dist-artifact
+dev-dist
+coverage
+.git
+.github

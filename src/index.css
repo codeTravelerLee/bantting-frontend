@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    'IBM Plex Sans KR', ui-sans-serif, system-ui, -apple-system, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+
+  /* 브랜드: 반띵 탠저린 */
+  --color-brand-50: #fff4ef;
+  --color-brand-100: #ffe4d7;
+  --color-brand-200: #ffc6ab;
+  --color-brand-500: #ff6b3d;
+  --color-brand-600: #ec5424;
+  --color-brand-700: #c4411a;
+
+  --shadow-sheet: 0 -8px 32px rgb(28 25 23 / 0.12);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-stone-200 text-stone-900 antialiased;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

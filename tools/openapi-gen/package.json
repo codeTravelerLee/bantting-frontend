@@ -1,0 +1,10 @@
+{
+  "name": "openapi-gen",
+  "private": true,
+  "description": "openapi-typescript는 TypeScript 5 API가 필요해서 루트(TS 7)와 분리했다.",
+  "type": "module",
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      react: { patterns: ['react', 'react-dom', '@types/react*'] }
+      build: { patterns: ['vite', '@vitejs/*', 'vite-plugin-*', '@tailwindcss/*', 'tailwindcss'] }
+      test: { patterns: ['vitest', '@vitest/*', 'msw', '@testing-library/*', 'jsdom'] }
+    commit-message: { prefix: build }
+  - package-ecosystem: npm
+    directory: /tools/openapi-gen
+    schedule: { interval: monthly }
+    commit-message: { prefix: build }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: ci }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    commit-message: { prefix: build }
